@@ -32,10 +32,9 @@ public:
   {
     if (key.empty() || count == slots.size()) return false;
 
-    const std::size_t capacity = slots.size();
-    std::size_t idx = hash(key) % capacity;
+    int capacity = slots.size(), idx = hash(key) % capacity;
 
-    for (std::size_t step = 0; step < capacity; step++)
+    for (int step = 0; step < capacity; step++)
     {
       if (slots[idx].key == key) return false;
       if (slots[idx].key.empty())
@@ -54,10 +53,9 @@ public:
   {
     if (key.empty()) return false;
 
-    const std::size_t capacity = slots.size();
-    std::size_t idx = hash(key) % capacity;
+    int capacity = slots.size(), idx = hash(key) % capacity;
 
-    for (std::size_t step = 0; step < capacity; step++)
+    for (int step = 0; step < capacity; step++)
     {
       if (slots[idx].key == key)
       {
