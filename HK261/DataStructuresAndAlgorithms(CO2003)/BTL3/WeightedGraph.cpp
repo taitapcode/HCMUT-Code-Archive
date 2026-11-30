@@ -96,13 +96,79 @@ PathResult WeightedGraph::bfs(int source, int target) const
 
 PathResult WeightedGraph::dijkstra(int source, int target) const
 {
-  (void)source;
-  (void)target;
-  return PathResult();  // TODO Q4
+  PathResult result;
+  if (!validVertex(source) || !validVertex(target)) return result;
+
+  result.vertices.push_back(source);
+  if (source == target)
+  {
+    result.totalMinutes = 0;
+    return result;
+  }
+
+  std::vector<long long> dist;
+  std::vector<int> par;
+  std::vector<int> parMins;
+  runDijkstra(source, dist, par, parMins);
+
+  if (dist[target] < 0) return PathResult();
+
+  int steps = 0;
+  for (int v = target; v != -1; v = par[v]) steps++;
+
+  std::vector<int> path(steps);
+  int pos = steps - 1;
+  for (int v = target; v != -1; v = par[v]) path[pos--] = v;
+
+  long long total = 0;
+  for (std::size_t i = 1; i < path.size(); i++) total += parMins[path[i]];
+
+  result.vertices = path;
+  result.totalMinutes = total;
+  return result;
 }
 
 std::vector<long long> WeightedGraph::shortestTimesFrom(int source) const
 {
-  (void)source;
-  return {};  // TODO Q4
+  std::vector<long long> dist;
+  std::vector<int> par;
+  std::vector<int> parMins;
+  runDijkstra(source, dist, par, parMins);
+  return dist;
+}
+
+void WeightedGraph::runDijkstra(int source, std::vector<long long>& dist, std::vector<int>& par, std::vector<int>& parMins) const
+{
+  int n = adj.size();
+  dist.assign(n, -1);
+  par.assign(n, -1);
+  parMins.assign(n, 0);
+  if (!validVertex(source)) return;
+
+  std::priority_queue<Entry> pque;
+
+  dist[source] = 0;
+  pque.push(Entry{0, source});
+
+  while (!pque.empty())
+  {
+    Entry top = pque.top();
+    pque.pop();
+
+    long long d = top.dist;
+    int u = top.v;
+    if (d > dist[u]) continue;
+
+    for (int i = 0; i < adj[u].size(); i++)
+    {
+      int v = adj[u][i].to;
+      long long nd = d + adj[u][i].minutes;
+      if (dist[v] != -1 && nd >= dist[v]) continue;
+
+      dist[v] = nd;
+      par[v] = u;
+      parMins[v] = adj[u][i].minutes;
+      pque.push(Entry{nd, v});
+    }
+  }
 }

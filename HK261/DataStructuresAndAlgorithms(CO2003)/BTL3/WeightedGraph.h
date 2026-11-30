@@ -7,11 +7,19 @@ class WeightedGraph : public IGraph
 private:
   // TODO Q2-Q4: adjacency list and any private helpers.
   std::vector<std::vector<Edge>> adj;
+  struct Entry
+  {
+    long long dist;
+    int v;
+    bool operator<(const Entry& other) const { return dist > other.dist; }
+  };
 
   bool validVertex(int id) const
   {
     return id >= 0 && id < adj.size();
   }
+
+  void runDijkstra(int source, std::vector<long long>& dist, std::vector<int>& par, std::vector<int>& parMins) const;
 
 public:
   WeightedGraph();
