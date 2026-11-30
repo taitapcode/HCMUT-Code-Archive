@@ -8,9 +8,9 @@ private:
   // TODO Q2-Q4: adjacency list and any private helpers.
   std::vector<std::vector<Edge>> adj;
 
-  bool validVertex(std::size_t id) const
+  bool validVertex(int id) const
   {
-    return id < adj.size();
+    return id >= 0 && id < adj.size();
   }
 
 public:

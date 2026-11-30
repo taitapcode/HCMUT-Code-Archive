@@ -1,18 +1,22 @@
 #include "WeightedGraph.h"
 
+#include <queue>
+
 WeightedGraph::WeightedGraph() {}
+
 int WeightedGraph::addVertex()
 {
   adj.push_back(std::vector<Edge>());
   return adj.size() - 1;
 }
+
 bool WeightedGraph::addEdge(int from, int to, int minutes, int routeId)
 {
   if (!validVertex(from) || !validVertex(to)) return false;
   if (from == to || minutes <= 0 || routeId < 0) return false;
 
   std::vector<Edge>& out = adj[from];
-  for (std::size_t i = 0; i < out.size(); i++)
+  for (int i = 0; i < out.size(); i++)
   {
     if (out[i].to == to && out[i].routeId == routeId)
     {
@@ -24,23 +28,79 @@ bool WeightedGraph::addEdge(int from, int to, int minutes, int routeId)
   out.push_back(Edge(to, minutes, routeId));
   return true;
 }
+
 std::vector<Edge> WeightedGraph::neighbors(int from) const
 {
   if (!validVertex(from)) return {};
   return adj[from];
 }
+
 PathResult WeightedGraph::bfs(int source, int target) const
 {
-  (void)source;
-  (void)target;
-  return PathResult();  // TODO Q3
+  PathResult result;
+  if (!validVertex(source) || !validVertex(target)) return result;
+
+  result.vertices.push_back(source);
+  if (source == target)
+  {
+    result.totalMinutes = 0;
+    return result;
+  }
+
+  const std::size_t n = adj.size();
+  std::vector<int> par(n, -1);
+  std::vector<int> parMins(n, 0);
+  std::vector<bool> vis(n, false);
+  std::queue<int> que;
+
+  vis[source] = true;
+  que.push(source);
+
+  while (!que.empty())
+  {
+    int u = que.front();
+    que.pop();
+
+    for (int i = 0; i < adj[u].size(); i++)
+    {
+      int v = adj[u][i].to;
+      if (vis[v]) continue;
+
+      int bestMins = adj[u][i].minutes;
+      for (int j = i + 1; j < adj[u].size(); j++)
+        if (adj[u][j].to == v && adj[u][j].minutes < bestMins) bestMins = adj[u][j].minutes;
+
+      vis[v] = true;
+      par[v] = u;
+      parMins[v] = bestMins;
+      que.push(v);
+    }
+  }
+
+  if (!vis[target]) return PathResult();
+
+  int steps = 0;
+  for (int v = target; v != -1; v = par[v]) steps++;
+
+  std::vector<int> path(steps);
+  int pos = steps - 1;
+  for (int v = target; v != -1; v = par[v]) path[pos--] = v;
+
+  long long total = 0;
+  for (std::size_t i = 1; i < path.size(); i++) total += parMins[path[i]];
+
+  result.vertices = path;
+  result.totalMinutes = total;
+  return result;
 }
+
 PathResult WeightedGraph::dijkstra(int source, int target) const
 {
   (void)source;
   (void)target;
   return PathResult();  // TODO Q4
 }
+
 std::vector<long long> WeightedGraph::shortestTimesFrom(int source) const
 {
   (void)source;
