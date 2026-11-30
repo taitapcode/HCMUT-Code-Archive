@@ -2,16 +2,24 @@
 #define DSA_WEIGHTED_GRAPH_H
 #include "support/IGraph.h"
 
-class WeightedGraph : public IGraph {
+class WeightedGraph : public IGraph
+{
 private:
-    // TODO Q2-Q4: adjacency list and any private helpers.
+  // TODO Q2-Q4: adjacency list and any private helpers.
+  std::vector<std::vector<Edge>> adj;
+
+  bool validVertex(std::size_t id) const
+  {
+    return id < adj.size();
+  }
+
 public:
-    WeightedGraph();
-    int addVertex() override;
-    bool addEdge(int from, int to, int minutes, int routeId) override;
-    std::vector<Edge> neighbors(int from) const override;
-    PathResult bfs(int source, int target) const override;
-    PathResult dijkstra(int source, int target) const override;
-    std::vector<long long> shortestTimesFrom(int source) const override;
+  WeightedGraph();
+  int addVertex() override;
+  bool addEdge(int from, int to, int minutes, int routeId) override;
+  std::vector<Edge> neighbors(int from) const override;
+  PathResult bfs(int source, int target) const override;
+  PathResult dijkstra(int source, int target) const override;
+  std::vector<long long> shortestTimesFrom(int source) const override;
 };
 #endif
