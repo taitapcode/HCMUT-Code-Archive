@@ -20,7 +20,7 @@
 
   li $v0, 6        # syscall 6: đọc số thực
   syscall
-  mov.s $f20, $f0  # $f20 = a (lưu lại trước khi $f0 bị ghi đè)
+  mov.s $f20, $f0  # $f20 = a
 
   li $v0, 4
   la $a0, prompt_b
@@ -43,6 +43,7 @@
   c.eq.s $f20, $f0 # so sánh a với 0.0
   bc1t linear_case # a == 0 thì rẽ sang nhánh bậc nhất
 
+  # Tính delta
   mul.s $f1, $f21, $f21 # $f1 = b^2
   l.s $f2, const4f      # $f2 = 4.0
   mul.s $f3, $f20, $f22 # $f3 = a * c
@@ -70,19 +71,21 @@
   la $a0, msg_x1   # in "x1 = "
   syscall
 
-  li $v0, 2        # syscall 2: in số thực
-  mov.s $f12, $f8  # $f12 = x1
+  li $v0, 2              # syscall 2:in số thực
+  mov.s $f12, $f8        # $f12 = x1
+  add.s $f12, $f12, $f0
   syscall
 
-  li $v0, 4        # syscall 4: in chuỗi
-  la $a0, msg_x2   # in " and x2 = "
+  li $v0, 4              # syscall 4: in chuỗi
+  la $a0, msg_x2         # in " and x2 = "
   syscall
 
-  li $v0, 2        # syscall 2: in số thực
-  mov.s $f12, $f10 # $f12 = x2
+  li $v0, 2              # syscall 2: in số thực
+  mov.s $f12, $f10       # $f12 = x2
+  add.s $f12, $f12, $f0
   syscall
 
-  j exit           # kết thúc chương trình sau khi in 2 nghiệm
+  j exit
 
 linear_case:           # nhánh a == 0: bx + c = 0
   c.eq.s $f21, $f0     # so sánh b với 0.0
@@ -97,6 +100,7 @@ linear_case:           # nhánh a == 0: bx + c = 0
 
   li $v0, 2            # syscall 2: in số thực
   mov.s $f12, $f6      # $f12 = -c / b
+  add.s $f12, $f12, $f0
   syscall
 
   j exit
@@ -113,6 +117,7 @@ one_solution:          # delta == 0: nghiệm kép -b / 2a
 
   li $v0, 2            # syscall 2: in số thực
   mov.s $f12, $f7      # $f12 = -b / 2a
+  add.s $f12, $f12, $f0
   syscall
 
   j exit

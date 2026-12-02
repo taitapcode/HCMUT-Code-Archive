@@ -13,7 +13,7 @@
 .text
   li $v0, 13           # syscall 13: mở file
   la $a0, file_in      # đường dẫn file cần đọc
-  li $a1, 0            # cờ 0: mở để đọc
+  li $a1, 0            # flag mở để đọc
   li $a2, 0            # mode bị bỏ qua
   syscall
   bltz $v0, open_error # báo lỗi nếu không mở được file đầu vào
@@ -38,11 +38,13 @@
   li $v0, 9          # syscall 9: cấp phát heap cho chuỗi kết quả
   li $a0, 2000       # xin 2000 byte
   syscall
+
   move $s3, $v0      # $s3 = địa chỉ đầu chuỗi kết quả
   move $s4, $v0      # $s4 = con trỏ ghi, chạy theo từng ký tự
 
   la $a0, header     # chuỗi cần nối phải nằm trong $a0
   jal append_str     # nối dòng tiêu đề
+
   la $a0, label_name # chuỗi nhãn của trường đầu tiên
   jal append_str     # nối "Name: "
 
@@ -54,15 +56,14 @@ copy_loop:                 # chép từng ký tự cho tới hết dòng
   beq $t1, $t3, copy_done  # đọc hết dữ liệu thì dừng
 
   lb $t2, 0($t1)           # $t2 = ký tự hiện tại
-
-  beq $t2, '\n', copy_done # gặp xuống dòng thì dừng
+beq $t2, '\n', copy_done # gặp xuống dòng thì dừng
   beqz $t2, copy_done      # gặp ký tự kết thúc chuỗi thì dừng
   beq $t2, ',', next_field # gặp dấu phẩy: sang trường kế tiếp
 
   move $a0, $t2            # tham số của append_char là ký tự
   jal append_char          # chép ký tự sang chuỗi kết quả
 
-  addi $t1, $t1, 1         # tiến con trỏ đọc
+  addi $t1, $t1, 1         # dịch con trỏ đọc
   j copy_loop
 
 next_field:         # hết một trường: xuống dòng và in nhãn kế tiếp
@@ -78,7 +79,7 @@ next_field:         # hết một trường: xuống dòng và in nhãn kế ti�
   j copy_loop
 
 copy_done:         # đã chép xong cả dòng
-  li $a0, 10       # mã ASCII của ký tự xuống dòng
+  li $a0, '\n'     # mã ASCII của ký tự xuống dòng
   jal append_char  # kết thúc dòng cuối
   sb $zero, 0($s4) # đặt ký tự kết thúc chuỗi
 
@@ -87,8 +88,8 @@ copy_done:         # đã chép xong cả dòng
   syscall
 
   li $v0, 13           # syscall 13: mở file kết quả
-  la $a0, file_out     # đường dẫn "formatted_result.txt"
-  li $a1, 1            # cờ 1: mở để ghi
+  la $a0, file_out     # path "formatted_result.txt"
+  li $a1, 1            # flag mở để ghi
   li $a2, 0            # mode bị bỏ qua
   syscall
   bltz $v0, open_error # mở thất bại thì báo lỗi
@@ -120,13 +121,13 @@ append_str:                       # nối cả chuỗi vào đệm kết quả
   lb $t6, 0($a0)                  # đọc ký tự từ chuỗi nguồn
   beq $t6, $zero, append_str_done # gặp ký tự kết thúc thì thôi
   sb $t6, 0($s4)                  # ghi sang chuỗi kết quả
-  addi $a0, $a0, 1                # tiến con trỏ nguồn
-  addi $s4, $s4, 1                # tiến con trỏ đích
+  addi $a0, $a0, 1                # dịch con trỏ nguồn
+  addi $s4, $s4, 1                # dịch con trỏ đích
   j append_str
 append_str_done:                  # hết chuỗi nguồn
-  jr $ra                          # trở về nơi gọi hàm
+  jr $ra
 
 append_char:                      # nối một ký tự trong $a0
   sb $a0, 0($s4)                  # ghi ký tự vào vị trí con trỏ đích
-  addi $s4, $s4, 1                # tiến con trỏ đích
-  jr $ra                          # trở về nơi gọi hàm
+  addi $s4, $s4, 1                # dịch con trỏ đích
+  jr $ra

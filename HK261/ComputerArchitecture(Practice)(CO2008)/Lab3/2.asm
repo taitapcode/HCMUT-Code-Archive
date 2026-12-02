@@ -20,7 +20,7 @@
   syscall
   li $v0, 6        # syscall 6: đọc số thực
   syscall
-  mov.s $f20, $f0  # $f20 = u (lưu lại trước khi $f0 bị ghi đè)
+  mov.s $f20, $f0  # $f20 = u
 
   li $v0, 4
   la $a0, prompt_v
@@ -94,14 +94,14 @@
   li $v0, 2       # syscall 2: in số thực trong $f12
   syscall
 
-  li $v0, 10      # syscall 10: kết thúc chương trình
-  syscall
+  j exit
 
 div_zero:          # nhánh xử lý lỗi chia cho 0
   li $v0, 4        # syscall 4: in chuỗi
   la $a0, msg_div0 # in "Cannot divide by zero"
   syscall
 
+exit:
   li $v0, 10       # syscall 10: kết thúc chương trình
   syscall
 
@@ -126,4 +126,4 @@ F:                      # F(x) = a*x^7/7 + b*x^6/6 + c*x^2/2
   add.s $f0, $f8, $f10  # cộng hai số hạng đầu
   add.s $f0, $f0, $f11  # $f0 = a*x^7/7 + b*x^6/6 + c*x^2/2
 
-  jr $ra                # trở về nơi gọi hàm
+  jr $ra
