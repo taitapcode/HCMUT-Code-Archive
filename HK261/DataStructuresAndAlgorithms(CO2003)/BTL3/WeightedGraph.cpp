@@ -16,7 +16,7 @@ bool WeightedGraph::addEdge(int from, int to, int minutes, int routeId)
   if (from == to || minutes <= 0 || routeId < 0) return false;
 
   std::vector<Edge>& out = adj[from];
-  for (int i = 0; i < out.size(); i++)
+  for (std::size_t i = 0; i < out.size(); i++)
   {
     if (out[i].to == to && out[i].routeId == routeId)
     {
@@ -61,13 +61,13 @@ PathResult WeightedGraph::bfs(int source, int target) const
     int u = que.front();
     que.pop();
 
-    for (int i = 0; i < adj[u].size(); i++)
+    for (std::size_t i = 0; i < adj[u].size(); i++)
     {
       int v = adj[u][i].to;
       if (vis[v]) continue;
 
       int bestMins = adj[u][i].minutes;
-      for (int j = i + 1; j < adj[u].size(); j++)
+      for (std::size_t j = i + 1; j < adj[u].size(); j++)
         if (adj[u][j].to == v && adj[u][j].minutes < bestMins) bestMins = adj[u][j].minutes;
 
       vis[v] = true;
@@ -159,7 +159,7 @@ void WeightedGraph::runDijkstra(int source, std::vector<long long>& dist, std::v
     int u = top.v;
     if (d > dist[u]) continue;
 
-    for (int i = 0; i < adj[u].size(); i++)
+    for (std::size_t i = 0; i < adj[u].size(); i++)
     {
       int v = adj[u][i].to;
       long long nd = d + adj[u][i].minutes;

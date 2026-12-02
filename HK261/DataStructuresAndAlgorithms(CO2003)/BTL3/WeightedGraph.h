@@ -14,9 +14,9 @@ private:
     bool operator<(const Entry& other) const { return dist > other.dist; }
   };
 
-  bool validVertex(int id) const
+  bool validVertex(std::size_t id) const
   {
-    return id >= 0 && id < adj.size();
+    return id < adj.size();
   }
 
   void runDijkstra(int source, std::vector<long long>& dist, std::vector<int>& par, std::vector<int>& parMins) const;

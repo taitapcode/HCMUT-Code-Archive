@@ -60,6 +60,31 @@ private:
     return result;
   }
 
+  struct JourneyState
+  {
+    int v;
+    int route;
+    int swaps;
+
+    bool operator<(const JourneyState& other) const
+    {
+      if (v != other.v) return v < other.v;
+      if (route != other.route) return route < other.route;
+      return swaps < other.swaps;
+    }
+  };
+
+  struct QueueItem
+  {
+    long long minutes;
+    JourneyState key;
+
+    bool operator<(const QueueItem& other) const
+    {
+      return minutes > other.minutes;
+    }
+  };
+
 public:
   explicit BKMove(std::size_t maxStops = 101);
   bool addStop(const std::string& stopId);
